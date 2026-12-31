@@ -1,0 +1,23 @@
+{
+  "description": "Read-only Mermaid preview. Drag to pan and double-click to copy text. Supports ELK, Dagre, SVG and PNG.",
+  "preview": "Mermaid · Live Preview",
+  "direction": "Flowchart direction",
+  "direction.vertical": "Vertical (top to bottom)",
+  "direction.horizontal": "Horizontal (left to right)",
+  "direction.source": "Follow source",
+  "node.required": "Node.js 22.13 or later is required.",
+  "layout": "Default layout",
+  "theme": "Default theme",
+  "theme.default": "Default",
+  "theme.dark": "Dark",
+  "theme.neutral": "Neutral",
+  "theme.forest": "Forest",
+  "mmdcPath": "Mermaid CLI path",
+  "mmdcHelp": "Choose a trusted mmdc executable. Leave empty to use the local development dependency first, then PATH.",
+  "file.name": "File name without extension, beside the source",
+  "file.invalid": "Use 1 to 64 Chinese characters, Latin letters, digits, underscores or hyphens. Start with a letter, digit or Chinese character.",
+  "format": "Export format",
+  "export-block": "Mermaid · Export current code block…",
+  "export-file": "Mermaid · Export diagram file…",
+  "button": "Export Mermaid"
+}

@@ -1,0 +1,14 @@
+flowchart TB
+    A("打开图片<br/>读取缓存索引") --> B{"缓存可用？"}
+    B -->|是| C["读取缓存"]
+    B -->|否| D["生成缩略图"]
+    C --> E("显示图片")
+    D --> E
+    classDef start fill:#183f66,stroke:#183f66,color:#ffffff
+    classDef check fill:#fff5da,stroke:#c38028,color:#693f00
+    classDef work fill:#f1edff,stroke:#8669ca,color:#33205d
+    classDef endNode fill:#ddf7ee,stroke:#28866e,color:#154e41
+    class A start
+    class B check
+    class C,D work
+    class E endNode

@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Editor as 编辑器
+    participant Plugin as 导出插件
+    participant Renderer as Mermaid CLI
+    participant Disk as 文件系统
+    Editor->>Plugin: 当前图表源码
+    Plugin->>Renderer: 发送图表和布局设置
+    alt 渲染成功
+        Renderer-->>Plugin: 图像数据
+        Plugin->>Disk: 新建文件
+        Plugin-->>Editor: 导出成功
+        Editor->>Disk: 打开导出文件
+    else 语法错误
+        Renderer-->>Plugin: 错误位置
+        Plugin-->>Editor: 显示提示
+    end

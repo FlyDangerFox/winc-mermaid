@@ -1,0 +1,88 @@
+name: Build Winc plugin
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Prepare Winc, Chrome and Chinese fonts
+        env:
+          WINC_SHA256: b41f2f9d15b7cf090285f8a7755f0ee30917716e0a0eb7cd38a6a937068a4834
+        run: |
+          deb="$RUNNER_TEMP/winc.deb"
+          curl --fail --location --silent --show-error --retry 3 --proto '=https' \
+            https://github.com/DEEIX-AI/Winc/releases/download/v0.4.0/Winc-0.4.0-linux-x64.deb -o "$deb"
+          echo "$WINC_SHA256  $deb" > "$RUNNER_TEMP/winc.sha256"
+          sha256sum -c "$RUNNER_TEMP/winc.sha256"
+          dpkg-deb --extract "$deb" "$RUNNER_TEMP/winc"
+          winc="$RUNNER_TEMP/winc/usr/bin/winc"
+          "$winc" --version
+          echo "WINC_BIN=$winc" >> "$GITHUB_ENV"
+          chrome="$(command -v google-chrome)"
+          "$chrome" --version
+          echo "PUPPETEER_EXECUTABLE_PATH=$chrome" >> "$GITHUB_ENV"
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends fonts-noto-cjk unzip
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Check, package and smoke-test the installed contents
+        id: build
+        run: |
+          pnpm run build
+          base="$(node -p "const m = require('./plugins/mermaid-export/plugin.json'); m.id + '-' + m.version")"
+          file="dist/$base-${GITHUB_SHA:0:12}.zip"
+          mv "dist/$base.zip" "$file"
+          digest="$(sha256sum "$file")"
+          bytes="$(wc -c < "$file")"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "bytes=${bytes// /}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the installable ZIP without a second wrapper
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.build.outputs.file }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Show download and checksum
+        env:
+          URL: ${{ steps.upload.outputs.artifact-url }}
+          FILE: ${{ steps.build.outputs.file }}
+          SIZE: ${{ steps.build.outputs.bytes }}
+          SHA256: ${{ steps.build.outputs.sha256 }}
+        run: |
+          {
+            echo "### [${FILE##*/}]($URL)"
+            echo
+            printf -- '- Commit: `%s`\n' "$GITHUB_SHA"
+            echo "- Size: $SIZE bytes"
+            printf -- '- SHA-256: `%s`\n' "$SHA256"
+          } >> "$GITHUB_STEP_SUMMARY"

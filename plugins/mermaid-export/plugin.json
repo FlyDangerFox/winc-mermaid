@@ -1,0 +1,234 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "code",
+  "id": "mermaid-tools.export",
+  "name": "Mermaid Preview & Export",
+  "description": "%description%",
+  "version": "0.3.4",
+  "winc": ">=0.4.0",
+  "license": "LicenseRef-MITNC-1.0",
+  "categories": ["tools"],
+  "platforms": ["macos", "linux"],
+  "main": {
+    "command": "node ${plugin:dir}/live.mjs",
+    "files": ["engine.mjs", "document.mjs", "scene.mjs", "clipboard.mjs", "canvas.mjs"]
+  },
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "node",
+      "args": ["${plugin:dir}/render.mjs"]
+    },
+    {
+      "kind": "process",
+      "command": "node",
+      "args": ["${plugin:dir}/live.mjs"]
+    },
+    "file"
+  ],
+  "requires": [
+    {
+      "program": "node",
+      "message": "%node.required%",
+      "url": "https://nodejs.org/"
+    }
+  ],
+  "contributes": {
+    "pages": [
+      {
+        "id": "live",
+        "title": "%preview%",
+        "where": "preview",
+        "preview": {
+          "languages": ["markdown", "mermaid"],
+          "patterns": ["*.md", "*.markdown", "*.mmd", "*.mermaid"]
+        }
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "page:mermaid-tools.export.live",
+        "key": "alt+cmd+p",
+        "platforms": ["macos"],
+        "when": { "languages": ["markdown", "mermaid"] }
+      },
+      {
+        "command": "page:mermaid-tools.export.live",
+        "key": "ctrl+alt+p",
+        "platforms": ["linux"],
+        "when": { "languages": ["markdown", "mermaid"] }
+      }
+    ],
+    "settings": [
+      {
+        "key": "layout",
+        "title": "%layout%",
+        "type": "choice",
+        "options": ["elk", "dagre"],
+        "optionLabels": ["ELK", "Dagre"],
+        "default": "elk"
+      },
+      {
+        "key": "direction",
+        "title": "%direction%",
+        "type": "choice",
+        "options": ["TD", "LR", "source"],
+        "optionLabels": ["%direction.vertical%", "%direction.horizontal%", "%direction.source%"],
+        "default": "TD"
+      },
+      {
+        "key": "theme",
+        "title": "%theme%",
+        "type": "choice",
+        "options": ["default", "dark", "neutral", "forest"],
+        "optionLabels": ["%theme.default%", "%theme.dark%", "%theme.neutral%", "%theme.forest%"],
+        "default": "default"
+      },
+      {
+        "key": "mmdcPath",
+        "title": "%mmdcPath%",
+        "type": "file",
+        "default": "",
+        "description": "%mmdcHelp%"
+      }
+    ],
+    "inputs": [
+      {
+        "key": "name",
+        "title": "%file.name%",
+        "type": "text",
+        "default": "diagram",
+        "remember": false,
+        "pattern": "[A-Za-z0-9一-鿿][A-Za-z0-9一-鿿_-]{0,63}",
+        "patternMessage": "%file.invalid%"
+      },
+      {
+        "key": "format",
+        "title": "%format%",
+        "type": "choice",
+        "options": ["svg", "png"],
+        "optionLabels": ["SVG", "PNG (2×)"],
+        "default": "svg"
+      }
+    ],
+    "commands": [
+      {
+        "id": "export-block",
+        "title": "%export-block%",
+        "command": "node",
+        "shell": false,
+        "args": [
+          "${plugin:dir}/render.mjs",
+          "--source",
+          "block",
+          "--name",
+          "${input:name}",
+          "--format",
+          "${input:format}",
+          "--layout",
+          "${setting:layout}",
+          "--direction",
+          "${setting:direction}",
+          "--theme",
+          "${setting:theme}"
+        ],
+        "env": {
+          "MERMAID_EXPORT_CLI": "${setting:mmdcPath}"
+        },
+        "cwd": "${file:dir}",
+        "in": "background",
+        "stdin": "codeBlockJson",
+        "output": {
+          "to": "open",
+          "path": "${file:dir}/${input:name}.${input:format}"
+        },
+        "when": {
+          "languages": ["markdown"]
+        }
+      },
+      {
+        "id": "export-file",
+        "title": "%export-file%",
+        "command": "node",
+        "shell": false,
+        "args": [
+          "${plugin:dir}/render.mjs",
+          "--source",
+          "file",
+          "--name",
+          "${input:name}",
+          "--format",
+          "${input:format}",
+          "--layout",
+          "${setting:layout}",
+          "--direction",
+          "${setting:direction}",
+          "--theme",
+          "${setting:theme}"
+        ],
+        "env": {
+          "MERMAID_EXPORT_CLI": "${setting:mmdcPath}"
+        },
+        "cwd": "${file:dir}",
+        "in": "background",
+        "stdin": "document",
+        "output": {
+          "to": "open",
+          "path": "${file:dir}/${input:name}.${input:format}"
+        },
+        "when": {
+          "extensions": ["mmd", "mermaid"]
+        }
+      }
+    ],
+    "buttons": [
+      {
+        "command": "page:mermaid-tools.export.live",
+        "where": "toolbar",
+        "title": "%preview%",
+        "icon": "winc:preview",
+        "when": { "languages": ["markdown", "mermaid"] }
+      },
+      {
+        "command": "export-block",
+        "where": "toolbar",
+        "title": "%button%",
+        "icon": "winc:export",
+        "when": {
+          "languages": ["markdown"]
+        }
+      },
+      {
+        "command": "export-file",
+        "where": "toolbar",
+        "title": "%button%",
+        "icon": "winc:export",
+        "when": {
+          "extensions": ["mmd", "mermaid"]
+        }
+      }
+    ],
+    "menus": [
+      {
+        "command": "page:mermaid-tools.export.live",
+        "where": ["editor"],
+        "when": { "languages": ["markdown", "mermaid"] }
+      },
+      {
+        "command": "export-block",
+        "where": ["editor"],
+        "when": {
+          "languages": ["markdown"]
+        }
+      },
+      {
+        "command": "export-file",
+        "where": ["editor"],
+        "when": {
+          "extensions": ["mmd", "mermaid"]
+        }
+      }
+    ]
+  }
+}
