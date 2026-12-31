@@ -22,10 +22,17 @@
 ## 环境与授权
 
 - macOS 或 Linux，Winc 0.4.0 及以上、Node.js 22.13 及以上、Chrome 或 Chromium。浏览器不在常见位置时可设置 `PUPPETEER_EXECUTABLE_PATH`。
-- 推荐 Mermaid CLI 12.2.0。在源码根目录执行 `pnpm install --frozen-lockfile` 后，开发插件自动找到项目内的 `node_modules/.bin/mmdc`。ZIP 仅含插件本身，安装后在「Mermaid CLI 路径」选择这个文件的绝对路径，或确保 Winc 能从 PATH 找到 `mmdc`。
-- 0.3.4 沿用 0.2.0 的 Node 入口和工作区文件权限。Winc 的工作区权限包含读写。插件通过文档订阅读取编辑器内容。只有手动导出会在源文件旁新建图片。
+- 要使用交互画布，请下载 [v0.3.5 源码](https://github.com/FlyDangerFox/winc-mermaid/tree/v0.3.5)，在根目录用 pnpm 11 执行 `pnpm install --frozen-lockfile`，保留这个目录。在 Winc 的「Mermaid CLI 路径」选择其中的 `node_modules/.bin/mmdc` 的绝对路径。PATH 中的独立 Mermaid CLI 可用于图片预览和导出。
+- 市场安装时，Winc 会下载对应平台的程序包，校验后解压到 `.winc-bin`。手动安装请选择 [mermaid-tools.export-0.3.5.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-0.3.5.zip)。其余四个带平台名的压缩包供 Winc 安装时使用。加载开发插件时，安装依赖或修改源码后需执行 `pnpm run stage`。
+- 插件申请工作区文件读写权限，以及用 Node 启动预览和导出入口的权限。两个入口都不通过 Shell 执行。
 - 升级后若预览只剩灰色方块，请确认「设置 → 插件」中当前版本显示「已开启」，再选择「Mermaid · 实时预览」。Winc 0.4.0 可能需要对新版本重新授权。
 - 只使用可信的程序和图表。本插件不自动安装依赖。浏览器可能请求图里引用的外部资源。
+
+## 数据处理
+
+- Winc 提供编辑器缓冲区（含未保存的文本）、文档信息、光标选区和插件设置。预览进程在内存中维护文档状态，将当前图表交给本机渲染器。
+- 渲染器会使用临时配置文件和浏览器用户目录。画布可能将像素写到 Winc 指定的帧文件。手动导出会在源文件旁新建图片。双击标签时将文字写入系统剪贴板。插件不改写源码，不读取剪贴板。
+- 插件不发送遥测数据，也不向在线渲染服务上传文档。图中引用的外部 URL 可能让浏览器访问相应站点。所选 CLI 以当前用户权限运行。
 
 ## 导出
 

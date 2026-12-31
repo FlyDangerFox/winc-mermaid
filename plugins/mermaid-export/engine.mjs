@@ -108,7 +108,8 @@ function renderer(specified) {
     return specified
   }
   // Resolve relative to the plugin source, never to the Markdown being viewed.
-  const local = fileURLToPath(new URL('../../node_modules/.bin/mmdc', import.meta.url))
+  const plugin = new URL(import.meta.url.includes('/.winc-bin/') ? '../' : './', import.meta.url)
+  const local = fileURLToPath(new URL('../../node_modules/.bin/mmdc', plugin))
   return existsSync(local) ? local : 'mmdc'
 }
 

@@ -56,7 +56,7 @@ jobs:
           pnpm run build
           base="$(node -p "const m = require('./plugins/mermaid-export/plugin.json'); m.id + '-' + m.version")"
           file="dist/$base-${GITHUB_SHA:0:12}.zip"
-          mv "dist/$base.zip" "$file"
+          cp "dist/$base.zip" "$file"
           digest="$(sha256sum "$file")"
           bytes="$(wc -c < "$file")"
           echo "file=$file" >> "$GITHUB_OUTPUT"
@@ -86,3 +86,47 @@ jobs:
             echo "- Size: $SIZE bytes"
             printf -- '- SHA-256: `%s`\n' "$SHA256"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the registry installation and pinned program archives
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(node -p "require('./plugins/mermaid-export/plugin.json').version")"
+          test "$GITHUB_REF_NAME" = "v$version"
+          pnpm run registry
+          mkdir release
+          cp "dist/mermaid-tools.export-$version.zip" release/
+          cp dist/programs/mermaid-tools.export-{macos,linux}-{arm64,x64}.zip release/
+          sha256sum release/*.zip
+
+      - name: Pass only the verified ZIPs to the release job
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: release/*.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: package
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'FlyDangerFox/winc-mermaid'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: release
+      - name: Publish the versioned installer and Winc program archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          installer="mermaid-tools.export-${GITHUB_REF_NAME#v}.zip"
+          test -f "release/$installer"
+          notes="Install **$installer** directly in Winc. The four platform ZIPs contain the same portable Node.js program for Winc Registry. Node.js, Mermaid CLI and Chrome or Chromium are external dependencies."
+          notes+=$'\n\n'
+          notes+="[Setup and permissions](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/plugins/mermaid-export/README.md) · [Build and checks](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          gh release create "$GITHUB_REF_NAME" release/*.zip --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Winc Mermaid $GITHUB_REF_NAME" --notes "$notes"

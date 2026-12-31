@@ -38,8 +38,9 @@ export function startPreview({ dir = pluginDir, cwd, settings = {}, capabilities
   const { command } = manifest.main
   const [node, entry] = command.split(' ')
   assert.equal(node, 'node')
-  assert.equal(entry, '${plugin:dir}/live.mjs')
-  const child = spawn(node, [join(dir, 'live.mjs')], {
+  const script = manifest.main.binaries ? '.winc-bin/live.mjs' : 'live.mjs'
+  assert.equal(entry, '${plugin:dir}/' + script)
+  const child = spawn(node, [join(dir, script)], {
     cwd, stdio: ['pipe', 'pipe', 'inherit'], timeout: 45000,
   })
   const done = once(child, 'close')

@@ -6,13 +6,15 @@
 
 ## 快速试用
 
-1. 准备 Winc 0.4.0 或更高版本、Node.js 22.13 或更高版本、pnpm 11、Chrome 或 Chromium。支持 macOS 和 Linux。仓库根目录执行 `pnpm install --frozen-lockfile`，无需全局安装 Mermaid CLI。浏览器位于其他目录时设置 `PUPPETEER_EXECUTABLE_PATH`。
+1. 准备 Winc 0.4.0 或更高版本、Node.js 22.13 或更高版本、pnpm 11、Chrome 或 Chromium。支持 macOS 和 Linux。先在仓库根目录执行 `pnpm install --frozen-lockfile`，再执行 `pnpm run stage`。浏览器位于其他目录时设置 `PUPPETEER_EXECUTABLE_PATH`。
 2. 进入「设置 → 插件 → 添加插件 → 加载开发插件」，选择 [plugins/mermaid-export](plugins/mermaid-export)。核对 Node 脚本和工作区文件权限后启用。若使用 ZIP 安装，项目依赖单独保留，在「Mermaid CLI 路径」里指定仓库内 `node_modules/.bin/mmdc` 的绝对路径。
 3. **用 Winc 打开项目文件夹**，再打开 [examples/preview.md](examples/preview.md)。只打开一个工作区外的文件时，Winc 可能无法将图表正文发给插件。
 4. 把光标放进 Mermaid 围栏，按 **⌥⌘P**（macOS）或 **Ctrl+Alt+P**（Linux）。也可点击导出图标旁的眼睛，或从编辑区右键菜单中选择「Mermaid · 实时预览」。上下移动光标可切换图表。光标在围栏外时预览第一张。
 5. 编辑节点色值，确认预览在保存前更新。要保留图片，可手动导出 SVG 或两倍分辨率 PNG。独立文件可用 [examples/sequence.mmd](examples/sequence.mmd) 验证。导出时同名文件不会被覆盖。
 
-0.3.4 沿用插件 ID `mermaid-tools.export` 和 0.2.0 的权限。升级后到「设置 → 插件」确认新版显示「已开启」。Winc 0.4.0 会核对授权版本，即使权限没变也可能需要重新开启。若节点变灰、拖动和复制都失效，先核对这个开关，再按 ⌥⌘P 选择插件预览。Winc 会记住每种扩展名使用的预览方式。
+手动安装请在 [Releases](https://github.com/FlyDangerFox/winc-mermaid/releases) 选择 `mermaid-tools.export-<版本>.zip`。四个带平台名的 ZIP 供 Winc 市场下载。社区代码插件的市场展示需要高于 0.4.0 的 Winc 版本。
+
+升级后到「设置 → 插件」确认新版显示「已开启」。Winc 会核对授权版本和入口路径，可能需要重新开启。若节点变灰、拖动和复制都失效，先核对这个开关，再按 ⌥⌘P 选择插件预览。Winc 会记住每种扩展名使用的预览方式。
 
 ## 只读画布
 
@@ -34,10 +36,13 @@
 
 | 命令 | 验证内容 |
 | --- | --- |
+| `pnpm run stage` | 生成开发插件的 `.winc-bin`。修改运行时代码后重新执行 |
 | `pnpm test` | 模拟 Winc 的标准输入与 JSON-RPC 事件，实跑 Mermaid，检测颜色像素、富文本、中文增量编辑、围栏切换、错误恢复和导出保护 |
 | `pnpm run demo` | 在 `dist/demo/` 生成两种布局、SVG 和时序图 |
 | `pnpm run check` | 使用 Winc CLI 校验清单、权限、语言包和文件引用 |
 | `pnpm run build` | 打包到 `dist/`，核对 ZIP 内每个文件，解压后在源码外运行预览与导出 |
+| `pnpm run program:update` | 重新生成清单中的四个程序包 URL、SHA-256 和大小 |
+| `pnpm run registry` | 用清单校验程序包，按市场安装目录结构解压并实跑预览与导出 |
 
 构建使用 `zipinfo` 和 `unzip`。macOS 默认寻找 `/Applications/winc.app/Contents/MacOS/winc`，也可设置 `WINC_BIN`。这些命令不会安装插件或改变 Winc 配置。宿主授权、快捷键、工具栏及分栏显示需要在 Winc 中另行验证。
 
@@ -47,7 +52,13 @@
 
 工作流在 Ubuntu 24.04 上按锁文件安装依赖，运行测试，再用 Winc 0.4.0 检查并打包。包内文件比对、隔离导出和两种预览测试全部通过后，在运行摘要或 **Artifacts** 下载 `mermaid-tools.export-<版本>-<提交前12位>.zip`。摘要列出完整提交号、字节数和 SHA-256。产物保留 14 天。
 
-下载的 ZIP 可以直接通过 Winc 的「添加插件」安装。运行依赖及 Mermaid CLI 路径按上面的「快速试用」配置。工作流只上传开发测试包，不创建 Release，也不提交插件市场。
+下载的 ZIP 可以直接通过 Winc 的「添加插件」安装。运行依赖及 Mermaid CLI 路径按上面的「快速试用」配置。
+
+### 市场发布
+
+更新版本时同步修改 `package.json`、`plugin.json` 和中英文安装说明。执行 `pnpm run program:update`，复核清单差异，再执行 `pnpm test`、`pnpm run build` 和 `pnpm run registry`。合入主分支后，推送与清单版本对应的 `v<版本>` 标签，Actions 才会创建 Release。发布任务仅使用已通过测试的五个 ZIP，已有版本不会被覆盖。收录和更新需单独向 [Winc Registry](https://github.com/DEEIX-AI/winc-registry/blob/main/.github/CONTRIBUTING.zh-CN.md) 提交 PR。
+
+市场安装从源码归档获取清单、文档和语言包，从 Release 获取 `.winc-bin` 内的两个 Node.js 入口。程序包使用同一份跨平台 JavaScript，macOS 和 Linux 的 arm64、x64 归档内容和摘要相同。Node.js、浏览器、Mermaid CLI 与原生画布库由使用者在本机提供。直接安装的 ZIP 使用相同的两个入口，将入口路径和对应权限改为包内相对位置，不需要额外下载程序包。
 
 ### 代码结构
 
@@ -79,6 +90,4 @@
 | [Puppeteer 25.19.0](https://www.npmjs.com/package/puppeteer/v/25.19.0) | Apache-2.0 包声明 |
 | [elkjs 0.12.2](https://www.npmjs.com/package/elkjs/v/0.12.2) | Mermaid 间接依赖，包声明为 EPL-2.0 OR GPL-3.0-or-later，随包 LICENSE.md 为 EPL-2.0 |
 
-本次范围仅为插件 ZIP 和上述外部运行依赖。若改为分发浏览器、原生库、依赖源码或打包后的前端脚本，需按实际版本复核所有随附组件和素材的版权、许可、NOTICE 及源码提供要求。参见 [MIT](https://opensource.org/license/mit)、[Apache 2.0 第 4 条](https://www.apache.org/licenses/LICENSE-2.0) 和 [EPL 2.0 第 3 条](https://www.eclipse.org/legal/epl-2.0/)。
-
-本地 ZIP 用于测试。向社区提交代码插件前，还需按 [Winc Registry 的代码插件规则](https://github.com/DEEIX-AI/winc-registry/blob/main/docs/plugins/README.zh-CN.md) 核对发布构建、平台二进制和版本要求。
+构建工具 [esbuild](https://www.npmjs.com/package/esbuild/v/0.28.2) 和 [fflate](https://www.npmjs.com/package/fflate/v/0.8.4) 均采用 MIT 许可，仅用于合并项目内的模块和制作 ZIP。若改为分发浏览器、原生库或依赖源码，需按实际版本复核所有随附组件和素材的版权、许可、NOTICE 及源码提供要求。参见 [MIT](https://opensource.org/license/mit)、[Apache 2.0 第 4 条](https://www.apache.org/licenses/LICENSE-2.0) 和 [EPL 2.0 第 3 条](https://www.eclipse.org/legal/epl-2.0/)。

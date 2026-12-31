@@ -5,25 +5,46 @@
   "id": "mermaid-tools.export",
   "name": "Mermaid Preview & Export",
   "description": "%description%",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "winc": ">=0.4.0",
   "license": "LicenseRef-MITNC-1.0",
   "categories": ["tools"],
   "platforms": ["macos", "linux"],
   "main": {
-    "command": "node ${plugin:dir}/live.mjs",
-    "files": ["engine.mjs", "document.mjs", "scene.mjs", "clipboard.mjs", "canvas.mjs"]
+    "command": "node ${plugin:dir}/.winc-bin/live.mjs",
+    "binaries": {
+      "macos-arm64": {
+        "url": "https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-macos-arm64.zip",
+        "sha256": "a0fbabd7312759452acb2498efde3723ce2579e56540896585574d88641f8725",
+        "size": 56048
+      },
+      "macos-x64": {
+        "url": "https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-macos-x64.zip",
+        "sha256": "a0fbabd7312759452acb2498efde3723ce2579e56540896585574d88641f8725",
+        "size": 56048
+      },
+      "linux-arm64": {
+        "url": "https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-linux-arm64.zip",
+        "sha256": "a0fbabd7312759452acb2498efde3723ce2579e56540896585574d88641f8725",
+        "size": 56048
+      },
+      "linux-x64": {
+        "url": "https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-linux-x64.zip",
+        "sha256": "a0fbabd7312759452acb2498efde3723ce2579e56540896585574d88641f8725",
+        "size": 56048
+      }
+    }
   },
   "permissions": [
     {
       "kind": "process",
       "command": "node",
-      "args": ["${plugin:dir}/render.mjs"]
+      "args": ["${plugin:dir}/.winc-bin/render.mjs"]
     },
     {
       "kind": "process",
       "command": "node",
-      "args": ["${plugin:dir}/live.mjs"]
+      "args": ["${plugin:dir}/.winc-bin/live.mjs"]
     },
     "file"
   ],
@@ -119,7 +140,7 @@
         "command": "node",
         "shell": false,
         "args": [
-          "${plugin:dir}/render.mjs",
+          "${plugin:dir}/.winc-bin/render.mjs",
           "--source",
           "block",
           "--name",
@@ -153,7 +174,7 @@
         "command": "node",
         "shell": false,
         "args": [
-          "${plugin:dir}/render.mjs",
+          "${plugin:dir}/.winc-bin/render.mjs",
           "--source",
           "file",
           "--name",

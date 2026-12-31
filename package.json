@@ -1,6 +1,6 @@
 {
   "name": "winc-mermaid-export",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -9,14 +9,19 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "stage": "node scripts/program.mjs",
+    "program:update": "node scripts/program.mjs --update",
+    "test": "node scripts/program.mjs && node --test test/*.test.mjs",
     "check": "node scripts/winc.mjs check",
     "build": "node scripts/winc.mjs build",
-    "demo": "node scripts/demo.mjs"
+    "registry": "node scripts/winc.mjs registry",
+    "demo": "node scripts/program.mjs && node scripts/demo.mjs"
   },
   "devDependencies": {
     "@mermaid-js/mermaid-cli": "12.2.0",
     "@napi-rs/canvas": "0.1.100",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "mermaid": "12.4.1",
     "puppeteer": "25.19.0"
   }

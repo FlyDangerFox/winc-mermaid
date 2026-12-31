@@ -18,8 +18,8 @@ const testDir = t => {
 test('manifest limits commands to the relevant document kinds and requests no shell', () => {
   const { permissions, contributes: { commands } } = loadManifest()
   assert.deepEqual(permissions, [
-    { kind: 'process', command: 'node', args: ['${plugin:dir}/render.mjs'] },
-    { kind: 'process', command: 'node', args: ['${plugin:dir}/live.mjs'] },
+    { kind: 'process', command: 'node', args: ['${plugin:dir}/.winc-bin/render.mjs'] },
+    { kind: 'process', command: 'node', args: ['${plugin:dir}/.winc-bin/live.mjs'] },
     'file',
   ])
   const block = commands.find(c => c.id === 'export-block')

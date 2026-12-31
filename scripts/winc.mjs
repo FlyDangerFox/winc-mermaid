@@ -8,16 +8,16 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { loadManifest, localCli, markdownBlock, pluginDir, root, runCommand } from './command.mjs'
 import { previewOnce, startPreview } from './preview.mjs'
+import { programs, stage, writePrograms } from './program.mjs'
 
 const app = '/Applications/winc.app/Contents/MacOS/winc'
 const winc = process.env.WINC_BIN || (existsSync(app) ? app : 'winc')
 const cli = (...args) => execFileSync(winc, ['plugin', ...args], { stdio: 'inherit' })
 
 // Only ship the reviewed runtime files. Winc may omit unreferenced dependencies.
-const files = [
+const metadata = [
   'LICENSE', 'README.md', 'README.zh-CN.md', 'locales/en-US.json',
-  'locales/zh-CN.json', 'plugin.json', 'render.mjs', 'engine.mjs', 'live.mjs', 'document.mjs',
-  'scene.mjs', 'clipboard.mjs', 'canvas.mjs',
+  'locales/zh-CN.json', 'plugin.json',
 ]
 
 // Pin the reviewed MITNC-1.0 text with this project's copyright notice.
@@ -34,14 +34,15 @@ function verifyLicense(manifest) {
   assert.equal(project.version, manifest.version)
 }
 
-function verifyArchive(archive, dir) {
+function verifyArchive(archive, dir, expected) {
+  const files = Object.keys(expected)
   const entries = execFileSync('unzip', ['-Z1', archive], { encoding: 'utf8' }).trimEnd().split('\n')
   assert.deepEqual(entries.sort(), [...files].sort(), 'Unexpected ZIP contents')
   const info = execFileSync('zipinfo', ['-l', archive], { encoding: 'utf8' })
   const regular = info.split('\n').filter(line => line.startsWith('-'))
   assert.equal(regular.length, files.length, 'Expected regular files only')
   for (const name of files) {
-    const original = readFileSync(join(pluginDir, name))
+    const original = Buffer.from(expected[name])
     const metadata = regular.find(line => line.endsWith(' ' + name))
     assert.equal(Number(metadata?.split(/\s+/)[3]), original.length, 'Size mismatch: ' + name)
     const content = execFileSync('unzip', ['-p', archive, name], { maxBuffer: 1024 * 1024 })
@@ -53,14 +54,43 @@ function verifyArchive(archive, dir) {
   console.log('Verified ' + files.length + ' ZIP entries against the source files.')
 }
 
-async function build(manifest) {
+// A direct-install CI ZIP works before a release exists. Use the same built
+// modules and move only the two program paths out of Winc's download folder.
+function standalone(manifest, files, source) {
+  const local = structuredClone(manifest)
+  delete local.main.binaries
+  const bundled = path => path.replace('${plugin:dir}/.winc-bin/', '${plugin:dir}/')
+  local.main.command = bundled(local.main.command)
+  for (const permission of local.permissions) {
+    if (permission.kind === 'process') permission.args[0] = bundled(permission.args[0])
+  }
+  for (const command of local.contributes.commands) command.args[0] = bundled(command.args[0])
+  files['plugin.json'] = Buffer.from(JSON.stringify(local, null, 2) + '\n')
+  for (const [name, bytes] of Object.entries(files)) {
+    const path = join(source, name)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, bytes, { flag: 'wx' })
+  }
+}
+
+async function build(manifest, modules, registry) {
   const work = mkdtempSync(join(tmpdir(), 'winc-mermaid-package-'))
   try {
     const file = manifest.id + '-' + manifest.version + '.zip'
     const archive = join(work, file)
     const dir = join(work, 'plugin')
-    cli('pack', pluginDir, '-o', archive)
-    verifyArchive(archive, dir)
+    const files = Object.fromEntries(metadata.map(name => [name, readFileSync(join(pluginDir, name))]))
+    const source = registry ? pluginDir : join(work, 'standalone')
+    if (!registry) {
+      for (const name of programs) files[name] = modules[name]
+      standalone(manifest, files, source)
+    }
+    cli('pack', source, '-o', archive)
+    verifyArchive(archive, dir, files)
+    if (registry) {
+      const program = writePrograms(manifest, modules)
+      verifyArchive(program, join(dir, '.winc-bin'), modules)
+    }
     cli('check', dir)
 
     // Use the packaged script and explicit external renderer, as for a ZIP install.
@@ -103,6 +133,7 @@ async function build(manifest) {
     } finally {
       await plugin.close()
     }
+    if (registry) return
     mkdirSync(join(root, 'dist'), { recursive: true })
     const output = join(root, 'dist', file)
     copyFileSync(archive, output)
@@ -114,5 +145,7 @@ async function build(manifest) {
 
 const manifest = loadManifest()
 verifyLicense(manifest)
+const modules = stage()
 cli('check', pluginDir)
-if (process.argv[2] === 'build') await build(manifest)
+const task = process.argv[2]
+if (task === 'build' || task === 'registry') await build(manifest, modules, task === 'registry')

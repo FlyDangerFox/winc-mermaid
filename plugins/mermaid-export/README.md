@@ -20,10 +20,17 @@ The preview is read-only. Edit the source to change the layout. The canvas requi
 ## Setup and permissions
 
 - Winc 0.4.0 or later on macOS or Linux, Node.js 22.13 or later, and Chrome or Chromium. Set `PUPPETEER_EXECUTABLE_PATH` if needed.
-- The development plugin finds Mermaid CLI 12.2.0 in `node_modules/.bin/mmdc` after `pnpm install --frozen-lockfile` in the checkout. The ZIP contains only the plugin. Set **Mermaid CLI path** to the absolute path of a trusted `mmdc` executable or make it available on Winc's PATH.
-- Version 0.3.4 keeps the Node entries and workspace permission of 0.2.0. Winc grants both read and write access. Preview subscribes to the editor buffer. Only manual export creates a new image beside the source.
+- For the interactive canvas, download the [source at v0.3.5](https://github.com/FlyDangerFox/winc-mermaid/tree/v0.3.5), run `pnpm install --frozen-lockfile` at the root with pnpm 11 and keep that directory. In Winc, set **Mermaid CLI path** to the absolute path of its `node_modules/.bin/mmdc`. A standalone Mermaid CLI on PATH supports image preview and export.
+- The marketplace downloads a verified program archive into `.winc-bin`. For direct installation, use [mermaid-tools.export-0.3.5.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-0.3.5.zip). The four platform archives are for Winc's installer. To load this plugin in place during development, run `pnpm run stage` after installing or changing the sources.
+- Winc grants workspace read/write access and permission to run Node with the preview and export entry points. No shell command is requested.
 - If the diagram turns gray after an upgrade, check that the current version is enabled in Settings → Plugins, then choose Mermaid · Live Preview. Winc 0.4.0 may require approval for the new version.
 - Use trusted programs and diagrams. No dependencies are installed automatically. External resources referenced in diagrams may cause browser requests.
+
+## Data handling
+
+- Winc supplies the editor buffer (including unsaved text), document metadata, selection and plugin settings. The preview keeps document state in memory and passes the selected diagram to the local renderer.
+- The renderer uses temporary configuration files and a browser profile. Canvas frames may be written to files supplied by Winc. Export creates a new image beside the document. Double-clicking a label writes its text to the system clipboard. The plugin never edits the source or reads the clipboard.
+- The plugin sends no telemetry or document content to a hosted rendering service. External URLs in a diagram can cause browser requests to those hosts. The selected CLI runs locally with the user's permissions.
 
 ## Export
 
