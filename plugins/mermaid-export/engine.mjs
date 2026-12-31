@@ -169,9 +169,36 @@ function validate(bytes, format) {
   return bytes
 }
 
-// Reuse Chromium across edits when the selected mmdc is the pnpm dependency.
-// Mermaid CLI opens a fresh page for each diagram, keeping themes independent.
-// Other installations and exports use the selected executable directly.
+// Winc can terminate the plugin's process group without sending winc/exit.
+// Chrome is in its own group, but it exits when the debugging pipe closes.
+// Standalone mmdc creates its own pages, so also block network traffic at
+// launch. The proxy has no route, even for literal IPs and loopback URLs.
+const launchOptions = {
+  pipe: true,
+  args: [
+    '--host-resolver-rules=MAP * ~NOTFOUND',
+    '--proxy-server=http://offline.invalid:9',
+    '--proxy-bypass-list=<-loopback>',
+  ],
+}
+
+// Both the canvas and Mermaid CLI's renderMermaid create a page per diagram.
+// Set it offline before either renderer can see document-controlled CSS.
+function offlinePages(browser) {
+  return {
+    async newPage() {
+      const page = await browser.newPage()
+      try {
+        await page.setOfflineMode(true)
+        return page
+      } catch (error) {
+        await page.close().catch(() => {})
+        throw error
+      }
+    },
+  }
+}
+
 let session
 
 export async function closePreview() {
@@ -193,9 +220,10 @@ async function warmRenderer(cli) {
     packages.map(name => import(pathToFileURL(resolve(name)).href)),
   )
   const browser = await puppeteer.launch({
+    ...launchOptions,
     executablePath: browserEnv().PUPPETEER_EXECUTABLE_PATH, headless: true, protocolTimeout: 30000,
   })
-  session = { cli, renderMermaid, browser }
+  session = { cli, renderMermaid, browser, pages: offlinePages(browser) }
   try {
     // Resolve these only at the trusted pnpm location, never from an open document.
     session.mermaid = local.resolve('mermaid/dist/mermaid.min.js')
@@ -241,7 +269,7 @@ export async function render(source, {
     }
     if (runtime) {
       try {
-        const { data } = await runtime.renderMermaid(runtime.browser, text, 'png', {
+        const { data } = await runtime.renderMermaid(runtime.pages, text, 'png', {
           mermaidConfig: { theme, ...config }, backgroundColor: background,
           viewport: { width: 0, height: 0, deviceScaleFactor: scale },
         })
@@ -254,9 +282,11 @@ export async function render(source, {
   const work = mkdtempSync(join(tmpdir(), 'winc-mermaid-'))
   try {
     const path = join(work, 'config.json')
+    const puppeteerConfig = join(work, 'puppeteer.json')
     writeFileSync(path, JSON.stringify(config))
+    writeFileSync(puppeteerConfig, JSON.stringify(launchOptions))
     const args = [
-      '-i', '-', '-o', '-', '-q', '-e', format, '-c', path, '-t', theme,
+      '-i', '-', '-o', '-', '-q', '-e', format, '-c', path, '-p', puppeteerConfig, '-t', theme,
       '-b', background,
       ...(format === 'png' ? ['-s', String(scale)] : ['--no-font-embed']),
     ]

@@ -1,5 +1,5 @@
 {
-  "description": "Read-only Mermaid preview. Drag to pan and double-click to copy text. Supports ELK, Dagre, SVG and PNG.",
+  "description": "Install Mermaid CLI (mmdc) separately for previews and SVG/PNG export. Panning and copying labels require the project's pinned dependencies.",
   "preview": "Mermaid · Live Preview",
   "direction": "Flowchart direction",
   "direction.vertical": "Vertical (top to bottom)",

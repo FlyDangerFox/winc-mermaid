@@ -8,6 +8,16 @@ import { unzipSync } from 'fflate'
 import { loadManifest, pluginDir } from '../scripts/command.mjs'
 import { programArchive, releaseEntries } from '../scripts/program.mjs'
 
+test('both marketplace descriptions mention the separate Mermaid CLI requirement', () => {
+  const { description } = loadManifest()
+  assert.equal(description, '%description%')
+  for (const locale of ['en-US', 'zh-CN']) {
+    const messages = JSON.parse(readFileSync(join(pluginDir, 'locales', locale + '.json'), 'utf8'))
+    assert.match(messages.description, /Mermaid CLI.*mmdc/)
+    assert.match(messages.description, locale === 'en-US' ? /separately/i : /另装/)
+  }
+})
+
 test('Winc receives only the two portable entry points and license in a reproducible ZIP', () => {
   const manifest = loadManifest()
   assert.equal(manifest.main.command, 'node ${plugin:dir}/.winc-bin/live.mjs')

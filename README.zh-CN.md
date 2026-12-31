@@ -4,12 +4,14 @@
 
 在 Winc 左侧写 Mermaid，右侧的图跟着更新。可以拖动平移、双指缩放、双击复制文字，也可以导出 SVG 或 2 倍分辨率的 PNG。
 
+**已从插件市场安装？** 还需要[单独安装 Mermaid CLI（`mmdc`）](plugins/mermaid-export/README.zh-CN.md#环境与授权)。按下方步骤从源码安装时，会一并装好这个工具。
+
 ## 安装交互预览
 
 支持 macOS 和 Linux。先准备好 [Winc](https://github.com/DEEIX-AI/Winc/releases) 0.4.0 及以上版本、[Node.js](https://nodejs.org/) 22.13 及以上版本、[pnpm](https://pnpm.io/installation) 11 和 Chrome 或 Chromium。
 
-1. [下载 v0.3.5 源码包](https://github.com/FlyDangerFox/winc-mermaid/archive/refs/tags/v0.3.5.zip)，解压后保留整个文件夹。Winc 会从这里运行插件。
-2. 在解压后的 `winc-mermaid-0.3.5` 文件夹里打开终端。确认能看到 `package.json`，依次运行这两条命令。
+1. [下载 v0.3.6 源码包](https://github.com/FlyDangerFox/winc-mermaid/archive/refs/tags/v0.3.6.zip)，解压后保留整个文件夹。Winc 会从这里运行插件。
+2. 在解压后的 `winc-mermaid-0.3.6` 文件夹里打开终端。确认能看到 `package.json`，依次运行这两条命令。
 
    ```sh
    pnpm install --frozen-lockfile
@@ -22,7 +24,7 @@
 <details>
 <summary>已装 Mermaid 命令行工具（mmdc）？可直接用 ZIP 预览和导出图片</summary>
 
-下载 [mermaid-tools.export-0.3.5.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-0.3.5.zip)，在「设置 → 插件 → 添加插件」中选中这个 ZIP，安装并启用。如果 Winc 找不到 `mmdc`，在「Mermaid CLI 路径」中填入它的绝对路径。其余四个带平台名的 ZIP 由 Winc 市场安装时自动选取。
+下载 [mermaid-tools.export-0.3.6.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.6/mermaid-tools.export-0.3.6.zip)，在「设置 → 插件 → 添加插件」中选中这个 ZIP，安装并启用。如果 Winc 找不到 `mmdc`，在「Mermaid CLI 路径」中填入它的绝对路径。其余四个带平台名的 ZIP 由 Winc 市场安装时自动选取。
 
 如果还想拖动、缩放和复制文字，解压上面的源码包，在里面运行 `pnpm install --frozen-lockfile`，再把「Mermaid CLI 路径」设为该目录下 `node_modules/.bin/mmdc` 的完整路径。以后请保留这个目录。
 
@@ -68,7 +70,7 @@ macOS 按 **⌥⌘P**，Linux 按 **Ctrl+Alt+P**。也可以点击工具栏里�
 
 ## 隐私与许可
 
-插件用 Node 在本机预览和导出图表，不发送遥测数据，也不读取剪贴板。图表引用外部网址时，浏览器可能访问对应站点。
+插件在本机预览和导出图表，渲染页面保持离线。插件不发送遥测数据，也不读取剪贴板。用其他应用打开导出的 SVG 时，该应用可能加载图中引用的外部资源。
 
 本项目的原创内容采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 源码可用许可。
 

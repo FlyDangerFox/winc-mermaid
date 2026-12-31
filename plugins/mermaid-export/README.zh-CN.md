@@ -2,6 +2,8 @@
 
 用本机 Mermaid 渲染器预览 `.mmd`、`.mermaid` 和 Markdown 中的 Mermaid 代码块。支持图表标题、主题变量、节点和连线样式、换行及 Markdown 标签。默认使用 ELK，流程图从上向下排列。
 
+**从插件市场或 ZIP 安装后，还需单独安装 Mermaid CLI（`mmdc`）。** 首次预览前请按[环境与授权](#环境与授权)完成配置。
+
 ## 实时预览
 
 1. 用 Winc 打开图表所在的文件夹，打开文件。在 Markdown 中把光标放进一对完整的 `mermaid` 围栏。
@@ -22,17 +24,19 @@
 ## 环境与授权
 
 - macOS 或 Linux，Winc 0.4.0 及以上、Node.js 22.13 及以上、Chrome 或 Chromium。浏览器不在常见位置时可设置 `PUPPETEER_EXECUTABLE_PATH`。
-- 要使用交互画布，请下载 [v0.3.5 源码](https://github.com/FlyDangerFox/winc-mermaid/tree/v0.3.5)，在根目录用 pnpm 11 执行 `pnpm install --frozen-lockfile`，保留这个目录。在 Winc 的「Mermaid CLI 路径」选择其中的 `node_modules/.bin/mmdc` 的绝对路径。PATH 中的独立 Mermaid CLI 可用于图片预览和导出。
-- 市场安装时，Winc 会下载对应平台的程序包，校验后解压到 `.winc-bin`。手动安装请选择 [mermaid-tools.export-0.3.5.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-0.3.5.zip)。其余四个带平台名的压缩包供 Winc 安装时使用。加载开发插件时，安装依赖或修改源码后需执行 `pnpm run stage`。
+- **交互预览与导出**　下载并解压 [v0.3.6 源码包](https://github.com/FlyDangerFox/winc-mermaid/archive/refs/tags/v0.3.6.zip)，在根目录用 pnpm 11 执行 `pnpm install --frozen-lockfile`，一次装好 Mermaid CLI 和画布依赖。保留这个文件夹，把 Winc 的「Mermaid CLI 路径」设为其中 `node_modules/.bin/mmdc` 的绝对路径。
+- **图片预览与导出**　如果已经单独安装了 `mmdc`，Winc 可以从 PATH 查找。找不到时，请在「Mermaid CLI 路径」中填写它的绝对路径。
+- 市场安装时，Winc 会下载对应平台的程序包，校验后解压到 `.winc-bin`。手动安装请选择 [mermaid-tools.export-0.3.6.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.6/mermaid-tools.export-0.3.6.zip)。其余四个带平台名的压缩包供 Winc 安装时使用。加载开发插件时，安装依赖或修改源码后需执行 `pnpm run stage`。
 - 插件申请工作区文件读写权限，以及用 Node 启动预览和导出入口的权限。两个入口都不通过 Shell 执行。
 - 升级后若预览只剩灰色方块，请确认「设置 → 插件」中当前版本显示「已开启」，再选择「Mermaid · 实时预览」。Winc 0.4.0 可能需要对新版本重新授权。
-- 只使用可信的程序和图表。本插件不自动安装依赖。浏览器可能请求图里引用的外部资源。
+- 只使用可信的程序和图表。本插件不自动安装依赖。
 
 ## 数据处理
 
 - Winc 提供编辑器缓冲区（含未保存的文本）、文档信息、光标选区和插件设置。预览进程在内存中维护文档状态，将当前图表交给本机渲染器。
 - 渲染器会使用临时配置文件和浏览器用户目录。画布可能将像素写到 Winc 指定的帧文件。手动导出会在源文件旁新建图片。双击标签时将文字写入系统剪贴板。插件不改写源码，不读取剪贴板。
-- 插件不发送遥测数据，也不向在线渲染服务上传文档。图中引用的外部 URL 可能让浏览器访问相应站点。所选 CLI 以当前用户权限运行。
+- 插件不发送遥测数据，也不向在线渲染服务上传文档。所选 CLI 以当前用户权限运行。
+- 预览和导出时，渲染页面保持离线，不加载图表或 `themeCSS` 引用的远程资源。导出的 SVG 仍可能包含外部网址，用其他应用打开时，该应用可能访问这些网址。
 
 ## 导出
 

@@ -1,5 +1,5 @@
 {
-  "description": "只读预览 Mermaid 图表，拖动平移，双击复制文字。支持 ELK、Dagre、SVG 和 PNG 导出。",
+  "description": "需另装 Mermaid CLI（mmdc）才能预览图表和导出 SVG 或 PNG。安装项目锁定的依赖后，可拖动平移、双击复制文字。",
   "preview": "Mermaid · 实时预览",
   "direction": "流程图方向",
   "direction.vertical": "纵向（从上到下）",

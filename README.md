@@ -4,12 +4,14 @@
 
 Preview Mermaid diagrams beside your code in Winc as you type. Pan, zoom, double-click labels to copy them, or export a diagram as SVG or 2× PNG.
 
+**Installed from the marketplace?** You'll need to [install Mermaid CLI (`mmdc`) separately](plugins/mermaid-export/README.md#setup-and-permissions). The source setup below installs it for you.
+
 ## Install the interactive preview
 
 On macOS or Linux, you'll need [Winc](https://github.com/DEEIX-AI/Winc/releases) 0.4.0+, [Node.js](https://nodejs.org/) 22.13+, [pnpm](https://pnpm.io/installation) 11 and Chrome or Chromium.
 
-1. [Download the v0.3.5 source ZIP](https://github.com/FlyDangerFox/winc-mermaid/archive/refs/tags/v0.3.5.zip) and extract it to a permanent location. Winc runs the plugin directly from this folder.
-2. Open a terminal in `winc-mermaid-0.3.5` (the folder with `package.json`) and run both commands.
+1. [Download the v0.3.6 source ZIP](https://github.com/FlyDangerFox/winc-mermaid/archive/refs/tags/v0.3.6.zip) and extract it to a permanent location. Winc runs the plugin directly from this folder.
+2. Open a terminal in `winc-mermaid-0.3.6` (the folder with `package.json`) and run both commands.
 
    ```sh
    pnpm install --frozen-lockfile
@@ -22,7 +24,7 @@ On macOS or Linux, you'll need [Winc](https://github.com/DEEIX-AI/Winc/releases)
 <details>
 <summary>Already have Mermaid CLI (mmdc)? Get the ZIP for image preview and export</summary>
 
-Install [mermaid-tools.export-0.3.5.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-0.3.5.zip) under **Settings → Plugins → Add Plugin** and enable it. If Winc can't find `mmdc`, set **Mermaid CLI path** to the executable's absolute path. The four platform ZIPs are for Winc's marketplace installer.
+Install [mermaid-tools.export-0.3.6.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.6/mermaid-tools.export-0.3.6.zip) under **Settings → Plugins → Add Plugin** and enable it. If Winc can't find `mmdc`, set **Mermaid CLI path** to the executable's absolute path. The four platform ZIPs are for Winc's marketplace installer.
 
 For panning, zooming and copying labels with this ZIP, extract the source archive above, run `pnpm install --frozen-lockfile` there and point **Mermaid CLI path** to the full path of `node_modules/.bin/mmdc` in that folder. Keep the folder in place.
 
@@ -68,7 +70,7 @@ The same shortcut works in `.mermaid` files and [Markdown](examples/preview.md).
 
 ## Privacy and license
 
-Node runs preview and export locally. The plugin sends no telemetry and never reads the clipboard. Your browser may fetch external URLs in diagrams.
+The plugin renders previews and exports locally with the browser page offline. It sends no telemetry and never reads the clipboard. Opening an exported SVG in another app may load external resources referenced in the diagram.
 
 The project's original work uses the source-available [MIT + NO CLAUDE license (MITNC-1.0)](LICENSE).
 

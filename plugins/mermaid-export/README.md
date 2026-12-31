@@ -2,6 +2,8 @@
 
 Preview a standalone `.mmd` or `.mermaid` file or the Mermaid block under the cursor in Markdown. The local Mermaid renderer handles front matter, titles, styles, rich labels and line breaks. Flowcharts use ELK and run top to bottom by default.
 
+**Marketplace and ZIP installs require a separate installation of Mermaid CLI (`mmdc`).** Follow the [setup instructions](#setup-and-permissions) before opening a preview.
+
 ## Live preview
 
 1. Open the containing folder in Winc. Open a diagram file or place the cursor inside a closed `mermaid` fence.
@@ -20,17 +22,19 @@ The preview is read-only. Edit the source to change the layout. The canvas requi
 ## Setup and permissions
 
 - Winc 0.4.0 or later on macOS or Linux, Node.js 22.13 or later, and Chrome or Chromium. Set `PUPPETEER_EXECUTABLE_PATH` if needed.
-- For the interactive canvas, download the [source at v0.3.5](https://github.com/FlyDangerFox/winc-mermaid/tree/v0.3.5), run `pnpm install --frozen-lockfile` at the root with pnpm 11 and keep that directory. In Winc, set **Mermaid CLI path** to the absolute path of its `node_modules/.bin/mmdc`. A standalone Mermaid CLI on PATH supports image preview and export.
-- The marketplace downloads a verified program archive into `.winc-bin`. For direct installation, use [mermaid-tools.export-0.3.5.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.5/mermaid-tools.export-0.3.5.zip). The four platform archives are for Winc's installer. To load this plugin in place during development, run `pnpm run stage` after installing or changing the sources.
+- **Interactive preview and export** — Download and extract the [v0.3.6 source ZIP](https://github.com/FlyDangerFox/winc-mermaid/archive/refs/tags/v0.3.6.zip). Run `pnpm install --frozen-lockfile` at the root with pnpm 11 to install Mermaid CLI and the canvas dependencies. Keep the folder and set **Mermaid CLI path** in Winc to the absolute path of its `node_modules/.bin/mmdc`.
+- **Image preview and export** — If you already have a standalone `mmdc` on PATH, Winc can use it directly. Otherwise, set **Mermaid CLI path** to the executable's absolute path.
+- The marketplace downloads a verified program archive into `.winc-bin`. For direct installation, use [mermaid-tools.export-0.3.6.zip](https://github.com/FlyDangerFox/winc-mermaid/releases/download/v0.3.6/mermaid-tools.export-0.3.6.zip). The four platform archives are for Winc's installer. To load this plugin in place during development, run `pnpm run stage` after installing or changing the sources.
 - Winc grants workspace read/write access and permission to run Node with the preview and export entry points. No shell command is requested.
 - If the diagram turns gray after an upgrade, check that the current version is enabled in Settings → Plugins, then choose Mermaid · Live Preview. Winc 0.4.0 may require approval for the new version.
-- Use trusted programs and diagrams. No dependencies are installed automatically. External resources referenced in diagrams may cause browser requests.
+- Use trusted programs and diagrams. The plugin does not install dependencies automatically.
 
 ## Data handling
 
 - Winc supplies the editor buffer (including unsaved text), document metadata, selection and plugin settings. The preview keeps document state in memory and passes the selected diagram to the local renderer.
 - The renderer uses temporary configuration files and a browser profile. Canvas frames may be written to files supplied by Winc. Export creates a new image beside the document. Double-clicking a label writes its text to the system clipboard. The plugin never edits the source or reads the clipboard.
-- The plugin sends no telemetry or document content to a hosted rendering service. External URLs in a diagram can cause browser requests to those hosts. The selected CLI runs locally with the user's permissions.
+- The plugin sends no telemetry or document content to a hosted rendering service. The selected CLI runs locally with the user's permissions.
+- The rendering page stays offline during preview and export. Remote resources referenced by the diagram, including those in `themeCSS`, won't load. An exported SVG can still contain external URLs that another app may fetch when you open it.
 
 ## Export
 

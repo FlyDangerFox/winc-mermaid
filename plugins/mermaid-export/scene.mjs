@@ -73,7 +73,7 @@ async function measure(source, config, background) {
 }
 
 export async function readScene(runtime, source, config, background, scale) {
-  const page = await runtime.browser.newPage()
+  const page = await runtime.pages.newPage()
   try {
     await page.addScriptTag({ path: runtime.mermaid })
     const { width, height, labels } = await page.evaluate(measure, source, config, background)

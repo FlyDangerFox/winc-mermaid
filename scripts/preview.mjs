@@ -33,7 +33,7 @@ async function* replies(stdout) {
   assert.equal(buffer.length, 0)
 }
 
-export function startPreview({ dir = pluginDir, cwd, settings = {}, capabilities }) {
+export function startPreview({ dir = pluginDir, cwd, settings = {}, capabilities, detached = false, env }) {
   const manifest = loadManifest(dir)
   const { command } = manifest.main
   const [node, entry] = command.split(' ')
@@ -41,7 +41,7 @@ export function startPreview({ dir = pluginDir, cwd, settings = {}, capabilities
   const script = manifest.main.binaries ? '.winc-bin/live.mjs' : 'live.mjs'
   assert.equal(entry, '${plugin:dir}/' + script)
   const child = spawn(node, [join(dir, script)], {
-    cwd, stdio: ['pipe', 'pipe', 'inherit'], timeout: 45000,
+    cwd, detached, env, stdio: ['pipe', 'pipe', 'inherit'], timeout: 45000,
   })
   const done = once(child, 'close')
   const stream = replies(child.stdout)
@@ -49,6 +49,15 @@ export function startPreview({ dir = pluginDir, cwd, settings = {}, capabilities
   const defaults = Object.fromEntries(manifest.contributes.settings.map(field => [field.key, field.default]))
   send('initialize', { protocol: 1, settings: { ...defaults, ...settings }, capabilities })
   return {
+    pid: child.pid,
+    async killGroup() {
+      assert.ok(detached && child.pid > 1 && child.exitCode === null && child.signalCode === null)
+      process.kill(-child.pid, 'SIGKILL')
+      // Discard queued redraws. The reply iterator may be paused on a complete frame.
+      child.stdin.destroy()
+      child.stdout.destroy()
+      assert.deepEqual(await done, [null, 'SIGKILL'])
+    },
     send,
     write: bytes => child.stdin.write(bytes),
     open(document = 1, tab = 2, language = 'mermaid', revision = 1) {
