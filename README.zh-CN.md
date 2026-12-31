@@ -2,8 +2,6 @@
 
 [English](README.md) · **简体中文**
 
-<img align="right" src="docs/preview.zh-CN.png" width="148" alt="草稿经过判断后返回修改或进入深蓝色的发布节点。">
-
 在 Winc 左侧写 Mermaid，右侧的图跟着更新。可以拖动平移、双指缩放、双击复制文字，也可以导出 SVG 或 2 倍分辨率的 PNG。
 
 ## 安装交互预览
@@ -36,13 +34,17 @@
 
 ```text
 flowchart TD
-  A[草稿] --> B{可以发布吗？}
-  B -->|是| C[发布]
-  B -->|否| A
-  style C fill:#183f66,color:#fff
+A("可以发布吗？")
+A -->|"是"| B("发布")
+A -->|"否"| C("修改")
+style B fill:#183f66,color:#fff
 ```
 
 macOS 按 **⌥⌘P**，Linux 按 **Ctrl+Alt+P**。也可以点击工具栏里导出按钮旁的眼睛图标，或在编辑区右键选择「Mermaid · 实时预览」。
+
+<p align="center">
+  <img src="docs/preview.zh-CN.png" width="372" alt="可以发布吗？「是」指向深蓝色的「发布」方块，「否」指向「修改」方块。">
+</p>
 
 把最后一行的 `fill:#183f66` 改成 `fill:#6d28d9`。不用保存，**「发布」方块就会从深蓝变成紫色**。双击方块上的文字，就能复制「发布」两个字。
 

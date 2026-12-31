@@ -2,8 +2,6 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-<img align="right" src="docs/preview.png" width="148" alt="A draft goes back for edits or moves on to Publish, shown in dark blue.">
-
 Preview Mermaid diagrams beside your code in Winc as you type. Pan, zoom, double-click labels to copy them, or export a diagram as SVG or 2× PNG.
 
 ## Install the interactive preview
@@ -36,13 +34,17 @@ Open a **folder** in Winc, create `demo.mmd` inside it and paste this example.
 
 ```text
 flowchart TD
-  A[Draft] --> B{Ready?}
-  B -->|Yes| C[Publish]
-  B -->|No| A
-  style C fill:#183f66,color:#fff
+A("Ready?")
+A -->|Yes| B("Publish")
+A -->|No| C("Revise")
+style B fill:#183f66,color:#fff
 ```
 
 Press **⌥⌘P** on macOS or **Ctrl+Alt+P** on Linux. You can also click the **eye icon** beside Export or right-click in the editor and choose **Mermaid · Live Preview**.
+
+<p align="center">
+  <img src="docs/preview.png" width="372" alt="Ready? Yes leads to the dark blue Publish box. No leads to Revise.">
+</p>
 
 Change `fill:#183f66` to `fill:#6d28d9` on the last line. The **Publish** box turns purple before you save. Double-click the label to copy `Publish`.
 
